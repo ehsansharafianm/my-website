@@ -7,7 +7,7 @@
     inherits: false;
   }
 
-  a[href$="Resume.pdf"]{
+  a[href$="Resume.pdf"], a[href$="CV.pdf"]{
     position: relative !important;
     border: 2px solid transparent !important;
     border-radius: 0.75rem !important;
@@ -21,7 +21,7 @@
     animation: hbSpinBorder 3s linear infinite;
     transition: box-shadow .2s ease, transform .2s ease !important;
   }
-  a[href$="Resume.pdf"]:hover{
+  a[href$="Resume.pdf"]:hover, a[href$="CV.pdf"]:hover{
     transform: translateY(-2px) !important;
     box-shadow: 0 10px 26px rgba(99,102,241,.38) !important;
     animation-duration: 1.8s; /* spin a little faster on hover */
@@ -33,6 +33,6 @@
 
   /* Respect reduced-motion: keep the gradient ring, just stop spinning */
   @media (prefers-reduced-motion: reduce){
-    a[href$="Resume.pdf"]{ animation: none; }
+    a[href$="Resume.pdf"], a[href$="CV.pdf"]{ animation: none; }
   }
 </style>

@@ -1,0 +1,18 @@
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // The biography block supports one button, so add the Academic CV button
+  // next to Resume as a copy of it.
+  var resume = document.querySelector('#section-resume-biography-3 a[href$="Ehsan-Sharafian-Resume.pdf"]');
+  if (!resume) return;
+
+  var cv = resume.cloneNode(true);
+  cv.href = new URL('Ehsan-Sharafian-CV.pdf', resume.href).href;
+  cv.lastChild.textContent = ' Academic CV ';
+
+  var row = resume.parentElement;
+  row.style.display = 'flex';
+  row.style.flexWrap = 'wrap';
+  row.style.gap = '1rem';
+  row.appendChild(cv);
+});
+</script>

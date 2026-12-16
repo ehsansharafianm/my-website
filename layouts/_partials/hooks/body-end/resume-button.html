@@ -7,8 +7,28 @@
     inherits: false;
   }
 
+  /* Equal-size, equal-font container for Resume & Academic CV on desktop and mobile */
+  .hb-cta-row{
+    display: inline-grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    max-width: 100%;
+  }
+
   a[href$="Resume.pdf"], a[href$="CV.pdf"]{
     position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+    font-family: inherit !important;
+    font-size: 1.125rem !important;
+    line-height: 1.75rem !important;
+    font-weight: 700 !important;
+    padding: 1rem 2rem !important;
+    -webkit-text-size-adjust: 100%;
     border: 2px solid transparent !important;
     border-radius: 0.75rem !important;
     /* inner deep-navy fill (padding-box) + rotating gradient ring (border-box) */
@@ -20,6 +40,31 @@
     box-shadow: 0 4px 18px rgba(13,148,136,.28) !important;
     animation: hbSpinBorder 3s linear infinite;
     transition: box-shadow .2s ease, transform .2s ease !important;
+  }
+
+  /* Mobile: keep both boxes equal width/height and identical font size side-by-side */
+  @media (max-width: 639px){
+    .hb-cta-row{
+      display: grid;
+      width: 100%;
+      gap: 0.75rem;
+    }
+    a[href$="Resume.pdf"], a[href$="CV.pdf"]{
+      font-size: 1rem !important;
+      line-height: 1.5rem !important;
+      padding: 0.875rem 0.75rem !important;
+    }
+    .hb-cta-row > a svg{
+      width: 1.125rem !important;
+      height: 1.125rem !important;
+      margin-right: 0.5rem !important;
+      flex-shrink: 0;
+    }
+  }
+  @media (max-width: 359px){
+    .hb-cta-row{
+      grid-template-columns: 1fr;
+    }
   }
   a[href$="Resume.pdf"]:hover, a[href$="CV.pdf"]:hover{
     transform: translateY(-2px) !important;

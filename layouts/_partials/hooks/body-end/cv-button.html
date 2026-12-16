@@ -10,9 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
   cv.lastChild.textContent = ' Academic CV ';
 
   var row = resume.parentElement;
-  row.style.display = 'flex';
-  row.style.flexWrap = 'wrap';
-  row.style.gap = '1rem';
+  row.classList.add('hb-cta-row');
   row.appendChild(cv);
 });
 </script>

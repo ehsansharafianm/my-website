@@ -1,16 +1,25 @@
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  // The biography block supports one button, so add the Academic CV button
-  // next to Resume as a copy of it.
-  var resume = document.querySelector('#section-resume-biography-3 a[href$="Ehsan-Sharafian-Resume.pdf"]');
-  if (!resume) return;
+(function () {
+  function init() {
+    // The biography block supports one button, so add the Academic CV button
+    // next to Resume as a copy of it.
+    var resume = document.querySelector('#section-resume-biography-3 a[href$="Ehsan-Sharafian-Resume.pdf"]');
+    if (!resume) return false;
 
-  var cv = resume.cloneNode(true);
-  cv.href = new URL('Ehsan-Sharafian-CV.pdf', resume.href).href;
-  cv.lastChild.textContent = ' Academic CV ';
+    var row = resume.parentElement;
+    if (row.classList.contains('hb-cta-row')) return true;
 
-  var row = resume.parentElement;
-  row.classList.add('hb-cta-row');
-  row.appendChild(cv);
-});
+    var cv = resume.cloneNode(true);
+    cv.href = new URL('Ehsan-Sharafian-CV.pdf', resume.href).href;
+    cv.lastChild.textContent = ' Academic CV ';
+
+    row.classList.add('hb-cta-row');
+    row.appendChild(cv);
+    return true;
+  }
+
+  if (!init()) {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+})();
 </script>

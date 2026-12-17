@@ -17,7 +17,7 @@
     row.appendChild(cv);
 
     cv.addEventListener('animationend', function onEnd(e) {
-      if (e.animationName === 'hbSplitRight') {
+      if (e.animationName === 'hbGlowReveal') {
         row.classList.remove('hb-cta-enter');
         cv.removeEventListener('animationend', onEnd);
       }

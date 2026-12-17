@@ -40,7 +40,7 @@
       conic-gradient(from var(--hb-angle),
         #0d9488, #22d3ee, #6366f1, #22d3ee, #0d9488) border-box !important;
     color: #ffffff !important;
-    box-shadow: 0 4px 18px rgba(13,148,136,.28) !important;
+    box-shadow: 0 4px 18px rgba(13,148,136,.28);
     animation: hbSpinBorder 3s linear infinite;
     transition: box-shadow .2s ease, transform .2s ease !important;
   }
@@ -79,30 +79,21 @@
     to { --hb-angle: 360deg; }
   }
 
-  /* Split Outward entrance (1200ms, 0ms stagger): both buttons part symmetrically from center */
-  .hb-cta-row.hb-cta-enter > a:first-child{
+  /* Glow Reveal entrance (1700ms, 0ms stagger): both buttons focus in with a teal/cyan glow pulse */
+  .hb-cta-row.hb-cta-enter > a{
     animation:
       hbSpinBorder 3s linear infinite,
-      hbSplitLeft 1200ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+      hbGlowReveal 1700ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
   }
-  .hb-cta-row.hb-cta-enter > a:last-child{
-    animation:
-      hbSpinBorder 3s linear infinite,
-      hbSplitRight 1200ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
-  }
-  @keyframes hbSplitLeft{
-    from { opacity: 0; transform: translateX(28px) scale(0.96); }
-    to   { opacity: 1; transform: translateX(0) scale(1); }
-  }
-  @keyframes hbSplitRight{
-    from { opacity: 0; transform: translateX(-28px) scale(0.96); }
-    to   { opacity: 1; transform: translateX(0) scale(1); }
+  @keyframes hbGlowReveal{
+    0%   { opacity: 0; transform: scale(0.9); filter: blur(6px); box-shadow: 0 0 0 rgba(34,211,238,0); }
+    60%  { box-shadow: 0 0 28px rgba(34,211,238,0.55); }
+    100% { opacity: 1; transform: scale(1); filter: blur(0); box-shadow: 0 4px 18px rgba(13,148,136,.28); }
   }
 
   /* Respect reduced-motion: keep the gradient ring, skip entrance/spin animations */
   @media (prefers-reduced-motion: reduce){
     a[href$="Resume.pdf"], a[href$="CV.pdf"],
-    .hb-cta-row.hb-cta-enter > a:first-child,
-    .hb-cta-row.hb-cta-enter > a:last-child{ animation: none; }
+    .hb-cta-row.hb-cta-enter > a{ animation: none; }
   }
 </style>

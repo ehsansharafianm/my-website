@@ -79,8 +79,30 @@
     to { --hb-angle: 360deg; }
   }
 
-  /* Respect reduced-motion: keep the gradient ring, just stop spinning */
+  /* Split Outward entrance (1200ms, 0ms stagger): both buttons part symmetrically from center */
+  .hb-cta-row.hb-cta-enter > a:first-child{
+    animation:
+      hbSpinBorder 3s linear infinite,
+      hbSplitLeft 1200ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+  }
+  .hb-cta-row.hb-cta-enter > a:last-child{
+    animation:
+      hbSpinBorder 3s linear infinite,
+      hbSplitRight 1200ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+  }
+  @keyframes hbSplitLeft{
+    from { opacity: 0; transform: translateX(28px) scale(0.96); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes hbSplitRight{
+    from { opacity: 0; transform: translateX(-28px) scale(0.96); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  /* Respect reduced-motion: keep the gradient ring, skip entrance/spin animations */
   @media (prefers-reduced-motion: reduce){
-    a[href$="Resume.pdf"], a[href$="CV.pdf"]{ animation: none; }
+    a[href$="Resume.pdf"], a[href$="CV.pdf"],
+    .hb-cta-row.hb-cta-enter > a:first-child,
+    .hb-cta-row.hb-cta-enter > a:last-child{ animation: none; }
   }
 </style>

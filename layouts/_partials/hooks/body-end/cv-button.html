@@ -13,8 +13,15 @@
     cv.href = new URL('Ehsan-Sharafian-CV.pdf', resume.href).href;
     cv.lastChild.textContent = ' Academic CV ';
 
-    row.classList.add('hb-cta-row');
+    row.classList.add('hb-cta-row', 'hb-cta-enter');
     row.appendChild(cv);
+
+    cv.addEventListener('animationend', function onEnd(e) {
+      if (e.animationName === 'hbSplitRight') {
+        row.classList.remove('hb-cta-enter');
+        cv.removeEventListener('animationend', onEnd);
+      }
+    });
     return true;
   }
 

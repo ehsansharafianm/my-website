@@ -1,0 +1,20 @@
+<style>
+  /* Reserve CTA row height and hide single un-paired Resume button until
+     body-end inserts Academic CV and triggers the Split Outward entrance. */
+  #section-resume-biography-3 .mb-16:has(> a[href$="Resume.pdf"]):not(.hb-cta-row) {
+    opacity: 0;
+    min-height: 64px;
+  }
+  @media (max-width: 639px) {
+    #section-resume-biography-3 .mb-16:has(> a[href$="Resume.pdf"]):not(.hb-cta-row) {
+      min-height: 56px;
+    }
+  }
+</style>
+<noscript>
+  <style>
+    #section-resume-biography-3 .mb-16:has(> a[href$="Resume.pdf"]) {
+      opacity: 1 !important;
+    }
+  </style>
+</noscript>

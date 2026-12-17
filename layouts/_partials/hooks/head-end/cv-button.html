@@ -1,0 +1,36 @@
+<script>
+(function () {
+  function attach() {
+    // The biography block supports one button, so add the Academic CV button
+    // next to Resume as soon as the Resume link and its text/icon are parsed.
+    var resume = document.querySelector('#section-resume-biography-3 a[href$="Ehsan-Sharafian-Resume.pdf"]');
+    if (!resume || !resume.querySelector('svg')) return false;
+    if (!resume.lastChild || resume.lastChild.nodeType !== 3 || resume.lastChild.textContent.indexOf('Resume') === -1) {
+      return false;
+    }
+
+    var row = resume.parentElement;
+    if (row.classList.contains('hb-cta-row')) return true;
+
+    var cv = resume.cloneNode(true);
+    cv.href = new URL('Ehsan-Sharafian-CV.pdf', resume.href).href;
+    cv.lastChild.textContent = ' Academic CV ';
+
+    row.classList.add('hb-cta-row');
+    row.appendChild(cv);
+    return true;
+  }
+
+  if (attach()) return;
+
+  var observer = new MutationObserver(function () {
+    if (attach()) observer.disconnect();
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    attach();
+    observer.disconnect();
+  });
+})();
+</script>

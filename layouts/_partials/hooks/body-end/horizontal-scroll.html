@@ -1,14 +1,27 @@
 <script>
-// Horizontal scroll rows for Talks, Projects, and Hobbies, with carousel dots
-// (click to jump) and a visible teal scrollbar. Cards keep their styling/links.
+// Horizontal scroll rows for Featured Publications, Talks, Projects, and Hobbies:
+// Full Combo — large floating left/right arrows, mouse drag-to-scroll, and carousel dots.
 document.addEventListener('DOMContentLoaded', function () {
   var SECTIONS = ['featured', 'talks', 'projects', 'hobbies'];
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function depth(el) { var d = 0; while (el) { d++; el = el.parentElement; } return d; }
   function step(grid) {
     var k = grid.children;
     if (k.length > 1) return k[1].offsetLeft - k[0].offsetLeft;
     return (k[0] ? k[0].offsetWidth : 300) + 24;
+  }
+  function makeArrow(dir, label) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hb-hscroll-arrow ' + dir;
+    btn.setAttribute('aria-label', label);
+    var path = dir === 'prev' ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6';
+    btn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="' + path + '"/></svg>';
+    return btn;
   }
 
   var rows = [];
@@ -31,6 +44,61 @@ document.addEventListener('DOMContentLoaded', function () {
     grid.classList.add('hb-hscroll');
     Array.prototype.forEach.call(grid.children, function (c) { c.classList.add('hb-hscroll-item'); });
 
+    // Wrap grid so floating left/right arrows anchor cleanly to the row
+    var wrap = document.createElement('div');
+    wrap.className = 'hb-hscroll-wrap';
+    grid.parentNode.insertBefore(wrap, grid);
+    wrap.appendChild(grid);
+
+    var prevBtn = makeArrow('prev', 'Scroll left');
+    var nextBtn = makeArrow('next', 'Scroll right');
+    wrap.appendChild(prevBtn);
+    wrap.appendChild(nextBtn);
+
+    prevBtn.addEventListener('click', function () {
+      grid.scrollBy({ left: -step(grid), behavior: prefersReduced ? 'auto' : 'smooth' });
+    });
+    nextBtn.addEventListener('click', function () {
+      grid.scrollBy({ left: step(grid), behavior: prefersReduced ? 'auto' : 'smooth' });
+    });
+
+    // Mouse click-and-drag scrolling (suppresses accidental link click after drag)
+    var dragging = false, moved = false, startX = 0, startLeft = 0, justDragged = false;
+    grid.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    grid.addEventListener('mousedown', function (e) {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      dragging = true;
+      moved = false;
+      startX = e.pageX;
+      startLeft = grid.scrollLeft;
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (!dragging) return;
+      var dx = e.pageX - startX;
+      if (!moved && Math.abs(dx) > 6) {
+        moved = true;
+        grid.classList.add('hb-dragging');
+      }
+      if (moved) {
+        grid.scrollLeft = startLeft - dx;
+      }
+    });
+    window.addEventListener('mouseup', function () {
+      if (!dragging) return;
+      dragging = false;
+      grid.classList.remove('hb-dragging');
+      if (moved) {
+        justDragged = true;
+        setTimeout(function () { justDragged = false; }, 0);
+      }
+    });
+    grid.addEventListener('click', function (e) {
+      if (justDragged) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
     // Dots
     var dots = document.createElement('div');
     dots.className = 'hb-dots';
@@ -40,25 +108,32 @@ document.addEventListener('DOMContentLoaded', function () {
       b.setAttribute('aria-label', 'Go to item ' + (i + 1));
       b.addEventListener('click', function () {
         var base = grid.firstElementChild.offsetLeft;
-        grid.scrollTo({ left: card.offsetLeft - base, behavior: 'smooth' });
+        grid.scrollTo({ left: card.offsetLeft - base, behavior: prefersReduced ? 'auto' : 'smooth' });
       });
       dots.appendChild(b);
     });
-    grid.insertAdjacentElement('afterend', dots);
+    wrap.insertAdjacentElement('afterend', dots);
 
-    var entry = { grid: grid, dots: dots };
+    var entry = { grid: grid, dots: dots, prev: prevBtn, next: nextBtn };
     rows.push(entry);
     var up = function () { update(entry); };
-    grid.addEventListener('scroll', up);
+    grid.addEventListener('scroll', up, { passive: true });
     entry.up = up;
     update(entry);
   });
 
   function update(e) {
     var grid = e.grid, dots = e.dots;
-    var overflow = grid.scrollWidth - grid.clientWidth > 4;
+    var maxScroll = grid.scrollWidth - grid.clientWidth;
+    var overflow = maxScroll > 4;
     dots.style.display = (overflow && grid.children.length > 1) ? 'flex' : 'none';
+    e.prev.style.display = overflow ? 'flex' : 'none';
+    e.next.style.display = overflow ? 'flex' : 'none';
     if (!overflow) return;
+
+    e.prev.disabled = grid.scrollLeft <= 2;
+    e.next.disabled = grid.scrollLeft >= maxScroll - 2;
+
     var idx = Math.round(grid.scrollLeft / step(grid));
     idx = Math.max(0, Math.min(dots.children.length - 1, idx));
     Array.prototype.forEach.call(dots.children, function (b, i) {
@@ -70,19 +145,37 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var css = document.createElement('style');
   css.textContent =
+    '.hb-hscroll-wrap{position:relative;}' +
     '.hb-hscroll{display:flex !important;flex-wrap:nowrap !important;' +
       'grid-template-columns:none !important;gap:1.5rem;overflow-x:auto;' +
-      'scroll-snap-type:x mandatory;padding-bottom:.5rem;scrollbar-width:thin;' +
-      'scrollbar-color:rgba(13,148,136,.55) transparent;-webkit-overflow-scrolling:touch;}' +
+      'scroll-snap-type:x mandatory;padding-bottom:.25rem;scrollbar-width:none;' +
+      'cursor:grab;-webkit-overflow-scrolling:touch;}' +
+    '.hb-hscroll::-webkit-scrollbar{display:none;}' +
+    '.hb-hscroll.hb-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none;}' +
+    '.hb-hscroll.hb-dragging *{user-select:none;}' +
     '.hb-hscroll > .hb-hscroll-item{flex:0 0 auto;width:min(84vw,350px);scroll-snap-align:start;}' +
-    '.hb-hscroll::-webkit-scrollbar{height:8px;}' +
-    '.hb-hscroll::-webkit-scrollbar-thumb{background:rgba(13,148,136,.5);border-radius:4px;}' +
-    '.hb-hscroll::-webkit-scrollbar-track{background:transparent;}' +
+    '.hb-hscroll-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:20;' +
+      'width:52px;height:52px;border-radius:9999px;display:flex;align-items:center;justify-content:center;' +
+      'background:rgba(13,148,136,.92);color:#fff;border:2px solid rgba(255,255,255,.88);' +
+      'box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;' +
+      'transition:transform .18s ease,opacity .2s ease,background-color .18s ease;}' +
+    '.hb-hscroll-arrow svg{width:28px;height:28px;}' +
+    '.hb-hscroll-arrow.prev{left:10px;}' +
+    '.hb-hscroll-arrow.next{right:10px;}' +
+    '.hb-hscroll-arrow:hover:not(:disabled){transform:translateY(-50%) scale(1.08);background:#0f766e;}' +
+    '.hb-hscroll-arrow:disabled{opacity:0;pointer-events:none;}' +
+    '@media (max-width:639px){' +
+      '.hb-hscroll-arrow{width:44px;height:44px;}' +
+      '.hb-hscroll-arrow svg{width:24px;height:24px;}' +
+      '.hb-hscroll-arrow.prev{left:6px;}' +
+      '.hb-hscroll-arrow.next{right:6px;}' +
+    '}' +
     '.hb-dots{display:flex;justify-content:center;gap:8px;margin-top:1rem;}' +
     '.hb-dots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;cursor:pointer;' +
       'background:rgba(100,116,139,.4);transition:all .2s ease;}' +
     '.hb-dots button:hover{background:rgba(13,148,136,.6);}' +
     '.hb-dots button.active{background:#0d9488;width:24px;border-radius:5px;}' +
+    '.dark .hb-dots button.active{background:#2dd4bf;}' +
     '@media (prefers-color-scheme:dark){.hb-dots button.active{background:#2dd4bf;}}';
   document.head.appendChild(css);
 });
